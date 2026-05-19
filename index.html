@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FRESCA BAR · BINGO DRAG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --black: #0a0a0a;
+      --white: #f5f0e8;
+      --pink: #ff2d78;
+      --cyan: #00f5d4;
+      --yellow: #ffe600;
+      --purple: #c033ff;
+      --orange: #ff6b1a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ---- NOISE OVERLAY ---- */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.035;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* ---- GRADIENT BG ---- */
+    .bg-gradient {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 80% 10%, rgba(192,51,255,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 10% 90%, rgba(255,45,120,0.15) 0%, transparent 55%),
+        radial-gradient(ellipse 40% 35% at 50% 50%, rgba(0,245,212,0.07) 0%, transparent 60%),
+        var(--black);
+      z-index: 0;
+    }
+
+    /* ---- MARQUEE ---- */
+    .marquee-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      overflow: hidden;
+      background: var(--pink);
+      z-index: 100;
+      padding: 6px 0;
+    }
+    .marquee-track {
+      display: flex;
+      gap: 0;
+      white-space: nowrap;
+      animation: marquee 18s linear infinite;
+    }
+    .marquee-track span {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.15em;
+      color: var(--black);
+      padding: 0 2rem;
+    }
+    .marquee-track span::after { content: '✦'; margin-left: 2rem; }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ---- MAIN LAYOUT ---- */
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 90px 1.5rem 3rem;
+      gap: 2rem;
+    }
+
+    /* ---- LOGO / HEADER ---- */
+    .logo-zone {
+      text-align: center;
+      animation: fadeDown 0.9s ease both;
+    }
+    .logo-eyebrow {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 0.5rem;
+      opacity: 0.85;
+    }
+    .logo-main {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: clamp(3rem, 12vw, 7.5rem);
+      line-height: 0.9;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--white) 0%, var(--pink) 55%, var(--purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: block;
+    }
+
+    /* ---- EVENT BADGE ---- */
+    .event-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      padding: 1rem 2.2rem;
+      border-radius: 2px;
+      animation: fadeUp 0.9s 0.2s ease both;
+      position: relative;
+      overflow: hidden;
+    }
+    .event-badge::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(255,255,255,0.05) 0px,
+        rgba(255,255,255,0.05) 1px,
+        transparent 1px,
+        transparent 8px
+      );
+    }
+    .event-badge-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.6rem, 6vw, 3.5rem);
+      letter-spacing: 0.06em;
+      color: var(--white);
+      line-height: 1;
+    }
+    .event-badge-detail {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.75);
+      margin-top: 0.3rem;
+    }
+
+    /* ---- COUNTDOWN ---- */
+    .countdown-section {
+      animation: fadeUp 0.9s 0.35s ease both;
+      width: 100%;
+      max-width: 680px;
+    }
+    .countdown-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      text-align: center;
+      margin-bottom: 1.2rem;
+      opacity: 0.8;
+    }
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+    }
+    .cd-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 2px;
+      padding: 1.2rem 0.5rem 1rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .cd-block:hover { border-color: rgba(255,45,120,0.5); }
+    .cd-block::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+    .cd-block:nth-child(1)::before { background: var(--pink); }
+    .cd-block:nth-child(2)::before { background: var(--yellow); }
+    .cd-block:nth-child(3)::before { background: var(--cyan); }
+    .cd-block:nth-child(4)::before { background: var(--purple); }
+
+    .cd-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 10vw, 5.5rem);
+      line-height: 1;
+      color: var(--white);
+      transition: transform 0.15s ease;
+    }
+    .cd-number.tick {
+      animation: tickPop 0.2s ease;
+    }
+    @keyframes tickPop {
+      0%   { transform: scale(1.15); color: var(--pink); }
+      100% { transform: scale(1); }
+    }
+    .cd-unit {
+      font-size: 0.62rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+      margin-top: 0.4rem;
+    }
+
+    /* ---- PASSED MESSAGE ---- */
+    .event-passed {
+      display: none;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2rem, 8vw, 4rem);
+      color: var(--yellow);
+      text-align: center;
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 40px rgba(255,230,0,0.5);
+    }
+
+    /* ---- DATE LINE ---- */
+    .date-line {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+      text-align: center;
+      animation: fadeUp 0.9s 0.5s ease both;
+    }
+    .date-line strong {
+      color: var(--yellow);
+      font-weight: 600;
+    }
+
+    /* ---- SOCIAL ---- */
+    .social-row {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      animation: fadeUp 0.9s 0.65s ease both;
+    }
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.2rem;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 2px;
+      text-decoration: none;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--white);
+      transition: all 0.25s;
+      background: rgba(255,255,255,0.04);
+    }
+    .social-btn:hover {
+      background: var(--pink);
+      border-color: var(--pink);
+      color: var(--white);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(255,45,120,0.35);
+    }
+    .social-btn svg { width: 15px; height: 15px; fill: currentColor; }
+
+    /* ---- DECORATIVE ELEMENTS ---- */
+    .deco-star {
+      position: fixed;
+      font-size: 1.2rem;
+      opacity: 0.15;
+      animation: floatStar 6s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .deco-star:nth-child(1)  { top: 15%; left:  8%; animation-delay: 0s;   font-size: 1.8rem; color: var(--pink); }
+    .deco-star:nth-child(2)  { top: 25%; right: 6%; animation-delay: 1.5s; font-size: 1rem;   color: var(--cyan); }
+    .deco-star:nth-child(3)  { top: 65%; left:  5%; animation-delay: 3s;   font-size: 2.2rem; color: var(--yellow); }
+    .deco-star:nth-child(4)  { top: 75%; right: 8%; animation-delay: 0.8s; font-size: 1.4rem; color: var(--purple); }
+    .deco-star:nth-child(5)  { top: 45%; left:  3%; animation-delay: 2.2s; font-size: 0.9rem; color: var(--orange); }
+
+    @keyframes floatStar {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50%       { transform: translateY(-14px) rotate(15deg); }
+    }
+
+    /* ---- FOOTER ---- */
+    .footer {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.2);
+      text-align: center;
+      text-transform: uppercase;
+      animation: fadeUp 0.9s 0.8s ease both;
+    }
+
+    /* ---- KEYFRAMES ---- */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---- RESPONSIVE ---- */
+    @media (max-width: 480px) {
+      .countdown-grid { gap: 0.5rem; }
+      .cd-block { padding: 0.9rem 0.3rem 0.7rem; }
+      .social-btn span { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-gradient"></div>
+
+  <!-- Decorative stars -->
+  <div class="deco-star">✦</div>
+  <div class="deco-star">★</div>
+  <div class="deco-star">✦</div>
+  <div class="deco-star">★</div>
+  <div class="deco-star">✧</div>
+
+  <!-- Marquee top bar -->
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee-track">
+      <span>FRESCA BAR</span><span>BINGO DRAG</span><span>21 DE MAYO</span><span>21 HS</span>
+      <span>FRESCA BAR</span><span>BINGO DRAG</span><span>21 DE MAYO</span><span>21 HS</span>
+      <span>FRESCA BAR</span><span>BINGO DRAG</span><span>21 DE MAYO</span><span>21 HS</span>
+      <span>FRESCA BAR</span><span>BINGO DRAG</span><span>21 DE MAYO</span><span>21 HS</span>
+    </div>
+  </div>
+
+  <main class="page">
+
+    <!-- Logo -->
+    <header class="logo-zone">
+      <p class="logo-eyebrow">La fiesta LGBTIQ+ del conurbano</p>
+      <span class="logo-main">FRESCA BAR</span>
+    </header>
+
+    <!-- Event badge -->
+    <div class="event-badge">
+      <div class="event-badge-name">🎭 Bingo Drag 🎱</div>
+      <div class="event-badge-detail">Miércoles 21 de Mayo · 21:00 hs</div>
+    </div>
+
+    <!-- Countdown -->
+    <section class="countdown-section" aria-label="Cuenta regresiva">
+      <p class="countdown-label">Faltan</p>
+      <div class="countdown-grid">
+        <div class="cd-block">
+          <span class="cd-number" id="cd-days">00</span>
+          <span class="cd-unit">días</span>
+        </div>
+        <div class="cd-block">
+          <span class="cd-number" id="cd-hours">00</span>
+          <span class="cd-unit">horas</span>
+        </div>
+        <div class="cd-block">
+          <span class="cd-number" id="cd-mins">00</span>
+          <span class="cd-unit">minutos</span>
+        </div>
+        <div class="cd-block">
+          <span class="cd-number" id="cd-secs">00</span>
+          <span class="cd-unit">segundos</span>
+        </div>
+      </div>
+      <p class="event-passed" id="event-passed">¡Estamos en vivo! 🎉</p>
+    </section>
+
+    <!-- Date detail -->
+    <p class="date-line">
+      Paunero 1127, Orange Bar, San Miguel
+    </p>
+
+    <!-- Social links -->
+    <div class="social-row">
+      <a class="social-btn" href="https://www.instagram.com/fresca.pride/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        <span>Instagram</span>
+      </a>
+      <a class="social-btn" href="https://www.tiktok.com/@fresca.pride" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.32 6.32 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.21 8.21 0 0 0 4.8 1.54V6.78a4.85 4.85 0 0 1-1.03-.09z"/></svg>
+        <span>TikTok</span>
+      </a>
+    </div>
+
+    <p class="footer">FRESCA® · La fiesta más fresca del conurbano</p>
+
+  </main>
+
+  <script>
+    // Target: 21/05/2026 21:00:00 ART (UTC-3)
+    const eventDate = new Date('2026-05-21T21:00:00-03:00');
+
+    const els = {
+      days:  document.getElementById('cd-days'),
+      hours: document.getElementById('cd-hours'),
+      mins:  document.getElementById('cd-mins'),
+      secs:  document.getElementById('cd-secs'),
+    };
+    const passedEl = document.getElementById('event-passed');
+    const cdGrid   = document.querySelector('.countdown-grid');
+    const cdLabel  = document.querySelector('.countdown-label');
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function animateTick(el) {
+      el.classList.remove('tick');
+      void el.offsetWidth; // reflow
+      el.classList.add('tick');
+    }
+
+    let prevSecs = null;
+
+    function update() {
+      const now  = new Date();
+      const diff = eventDate - now;
+
+      if (diff <= 0) {
+        cdGrid.style.display = 'none';
+        cdLabel.style.display = 'none';
+        passedEl.style.display = 'block';
+        return;
+      }
+
+      const days  = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins  = Math.floor((diff % 3600000)  / 60000);
+      const secs  = Math.floor((diff % 60000)    / 1000);
+
+      if (secs !== prevSecs) {
+        animateTick(els.secs);
+        if (secs === 59) animateTick(els.mins);
+        if (secs === 59 && mins === 59) animateTick(els.hours);
+        prevSecs = secs;
+      }
+
+      els.days.textContent  = pad(days);
+      els.hours.textContent = pad(hours);
+      els.mins.textContent  = pad(mins);
+      els.secs.textContent  = pad(secs);
+    }
+
+    update();
+    setInterval(update, 1000);
+  </script>
+</body>
+</html>
