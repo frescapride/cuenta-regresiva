@@ -308,6 +308,123 @@
       50%       { transform: translateY(-14px) rotate(15deg); }
     }
 
+    /* ---- MAP SECTION ---- */
+    .map-section {
+      width: 100%;
+      max-width: 680px;
+      animation: fadeUp 0.9s 0.55s ease both;
+    }
+    .map-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      text-align: center;
+      margin-bottom: 1rem;
+      opacity: 0.8;
+    }
+    .map-frame {
+      width: 100%;
+      height: 200px;
+      border-radius: 2px;
+      border: 1px solid rgba(255,255,255,0.08);
+      overflow: hidden;
+      filter: grayscale(40%) contrast(1.1);
+    }
+    .map-frame iframe {
+      width: 100%; height: 100%; border: none;
+    }
+    .map-directions {
+      display: flex;
+      justify-content: center;
+      margin-top: 0.75rem;
+    }
+    .map-directions a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      text-decoration: none;
+      opacity: 0.8;
+      transition: opacity 0.2s;
+    }
+    .map-directions a:hover { opacity: 1; }
+
+    /* ---- NEXT EVENT ---- */
+    .next-section {
+      width: 100%;
+      max-width: 680px;
+      animation: fadeUp 0.9s 0.7s ease both;
+    }
+    .next-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .next-card {
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 2px;
+      padding: 1.2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      background: rgba(255,255,255,0.03);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .next-card:hover {
+      border-color: rgba(192,51,255,0.4);
+      background: rgba(192,51,255,0.06);
+    }
+    .next-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: linear-gradient(to bottom, var(--purple), var(--pink));
+    }
+    .next-date-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 52px;
+    }
+    .next-day {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.4rem;
+      line-height: 1;
+      color: var(--purple);
+    }
+    .next-month {
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-top: 0.1rem;
+    }
+    .next-info { flex: 1; }
+    .next-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1rem, 3.5vw, 1.5rem);
+      letter-spacing: 0.05em;
+      color: var(--white);
+      line-height: 1.1;
+    }
+    .next-detail {
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-top: 0.35rem;
+    }
+
     /* ---- FOOTER ---- */
     .footer {
       font-size: 0.65rem;
@@ -399,6 +516,41 @@
     <p class="date-line">
       Paunero 1127, Orange Bar, San Miguel
     </p>
+
+    <!-- Map -->
+    <div class="map-section">
+      <p class="map-label">📍 Cómo llegar</p>
+      <div class="map-frame">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3285.0!2d-58.7061404!3d-34.5454867!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2sPaunero+1127%2C+San+Miguel%2C+Buenos+Aires!5e0!3m2!1ses!2sar!4v1"
+          allowfullscreen
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Mapa Orange Bar San Miguel">
+        </iframe>
+      </div>
+      <div class="map-directions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=Paunero+1127,San+Miguel,Buenos+Aires,Argentina" target="_blank" rel="noopener">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+          Abrir en Google Maps
+        </a>
+      </div>
+    </div>
+
+    <!-- Next event -->
+    <div class="next-section">
+      <p class="next-label">Próximamente</p>
+      <div class="next-card">
+        <div class="next-date-block">
+          <span class="next-day">14</span>
+          <span class="next-month">Jun</span>
+        </div>
+        <div class="next-info">
+          <div class="next-name">Rush + Fresca<br>con Gala Varo y Horacio Potasio</div>
+          <div class="next-detail">23:00 hs &nbsp;·&nbsp; El Teatrito &nbsp;·&nbsp; CABA</div>
+        </div>
+      </div>
+    </div>
 
     <!-- Social links -->
     <div class="social-row">
